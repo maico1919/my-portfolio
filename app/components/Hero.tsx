@@ -28,7 +28,7 @@ export default function Hero() {
   return (
     <section 
       ref={container} 
-      className="relative h-[100vh] flex items-start justify-center bg-black pt-[30vh]"
+      className="relative z-10 h-[100vh] flex items-start justify-center bg-transparent pt-[30vh]"
     >
 
 <div className="sticky top-[30vh] text-center px-4 w-full">

@@ -7,6 +7,8 @@
 :root {
   --background: #050505; /* Deep black for that pro look */
   --foreground: #ededed;
+  --font-geist-sans: Arial, Helvetica, sans-serif;
+  --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
 body {
@@ -18,6 +20,80 @@ body {
   display: flex;
   justify-content: center;
 }
+
+.flux-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  --flux-x: 0px;
+  --flux-y: 0px;
+  --flux-grid-x: 0px;
+  --flux-grid-y: 0px;
+  --flux-sweep-x: 0px;
+  --flux-sweep-y: 0px;
+  background:
+    linear-gradient(180deg, rgba(5, 5, 5, 0.92), rgba(5, 5, 5, 0.68) 42%, rgba(5, 5, 5, 0.96)),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.08), transparent 34%);
+}
+
+.flux-background__ribbons {
+  position: absolute;
+  inset: -24%;
+  opacity: 0.95;
+  filter: blur(34px) saturate(145%);
+  background:
+    linear-gradient(112deg, transparent 5%, rgba(59, 130, 246, 0.34) 15%, transparent 29%),
+    linear-gradient(136deg, transparent 23%, rgba(168, 85, 247, 0.28) 36%, transparent 50%),
+    linear-gradient(68deg, transparent 42%, rgba(16, 185, 129, 0.24) 56%, transparent 69%),
+    linear-gradient(154deg, transparent 58%, rgba(239, 68, 68, 0.16) 70%, transparent 84%);
+  background-size: 180% 180%;
+  background-position: calc(50% + var(--flux-x)) calc(50% + var(--flux-y));
+  transform: translate3d(var(--flux-x), var(--flux-y), 0) rotate(-4deg) scale(1.08);
+  transition: opacity 300ms ease;
+}
+
+.flux-background__ribbons::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 28%, rgba(255, 255, 255, 0.12) 48%, transparent 68%);
+  opacity: 0.7;
+  transform: translate3d(var(--flux-sweep-x), var(--flux-sweep-y), 0) rotate(4deg);
+}
+
+.flux-background__grid {
+  position: absolute;
+  inset: 0;
+  opacity: 0.18;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px);
+  background-size: 72px 72px;
+  background-position: var(--flux-grid-x) var(--flux-grid-y);
+  mask-image: linear-gradient(to bottom, transparent, black 16%, black 78%, transparent);
+}
+
+.flux-background__grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 3px);
+  mix-blend-mode: overlay;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flux-background__ribbons {
+    transform: rotate(-4deg) scale(1.08);
+  }
+
+  .flux-background__ribbons::after {
+    transform: rotate(4deg);
+  }
+}
+
 @keyframes gradient-move {
   0% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }

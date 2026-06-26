@@ -5,6 +5,7 @@ import Hero from "./components/Hero";
 import Projects from "./components/Projects";
 import Contact from "./components/Contact";
 import SmoothScroll from "./components/SmoothScroll";
+import FluxBackground from "./components/FluxBackground";
 
 export default function Home() {
   
@@ -20,18 +21,19 @@ export default function Home() {
 
   return (
     <SmoothScroll>
-      <main className="bg-black min-h-screen w-full flex flex-col selection:bg-blue-500 selection:text-white relative overflow-x-hidden">
+      <main className="bg-transparent min-h-screen w-full flex flex-col selection:bg-blue-500 selection:text-white relative overflow-x-hidden">
+        <FluxBackground />
         <Navbar />
         
         <Hero />
 
         {/* --- ABOUT & SKILLS SECTION --- */}
-        <section id="about" className="max-w-7xl mx-auto px-6 py-24 w-full">
+        <section id="about" className="relative z-10 max-w-7xl mx-auto px-6 py-24 w-full">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             
             {/* About Card */}
             <div className="md:col-span-2 bg-zinc-900/30 border border-zinc-800/50 rounded-[2rem] p-8 md:p-14 flex flex-col justify-center">
-              <h2 className="text-blue-500 font-mono text-[10px] uppercase tracking-[0.4em] mb-8">// Philosophy</h2>
+              <h2 className="text-blue-500 font-mono text-[10px] uppercase tracking-[0.4em] mb-8">{"// Philosophy"}</h2>
               <p className="text-2xl md:text-4xl text-white font-bold leading-[1.1] tracking-tighter">
                 I’m Michael, a developer specializing in <span className="text-zinc-500 block mt-1">Web & Mobile Ecosystems, AI Integration, and Workflow Automation.</span>
               </p>
@@ -42,7 +44,7 @@ export default function Home() {
 
             {/* Skills Card */}
             <div className="bg-zinc-900/30 border border-zinc-800/50 rounded-[2rem] p-8 md:p-12 flex flex-col">
-              <h2 className="text-emerald-500 font-mono text-[10px] uppercase tracking-[0.4em] mb-10">// Technical Arsenal</h2>
+              <h2 className="text-emerald-500 font-mono text-[10px] uppercase tracking-[0.4em] mb-10">{"// Technical Arsenal"}</h2>
               <div className="flex flex-wrap gap-2">
                 {/* Fundamentals */}
                 {['HTML5', 'CSS3', 'JavaScript'].map((skill) => (
@@ -74,7 +76,7 @@ export default function Home() {
 
         <Contact />
 
-        <footer className="py-20 text-center text-zinc-800 text-xs border-t border-zinc-900 bg-black font-mono uppercase tracking-[0.2em]">
+        <footer className="relative z-10 py-20 text-center text-zinc-800 text-xs border-t border-zinc-900 bg-transparent font-mono uppercase tracking-[0.2em]">
           <p>© 2026 Michael • Built for Performance</p>
         </footer>
 

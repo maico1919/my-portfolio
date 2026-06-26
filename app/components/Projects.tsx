@@ -2,21 +2,35 @@
 import { useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link"; // Required for navigation
+import Image from "next/image";
+import { useLenis } from "lenis/react";
+import { createPortal } from "react-dom";
 
 export default function Projects() {
   const container = useRef(null);
+  const lenis = useLenis();
   const [galleryImages, setGalleryImages] = useState<string[] | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
 
-  // Scroll Lock Fix
   useEffect(() => {
-    if (galleryImages) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
+    if (!galleryImages) {
+      lenis?.start();
+      return;
     }
-    return () => { document.body.style.overflow = "unset"; };
-  }, [galleryImages]);
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+
+    lenis?.stop();
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+
+    return () => {
+      lenis?.start();
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, [galleryImages, lenis]);
 
   // Project Data for Gallery
   const apartmentProject = {
@@ -42,12 +56,72 @@ export default function Projects() {
     setCurrentIndex(0);
   };
 
+  const galleryModal = (
+    <AnimatePresence>
+      {galleryImages && (
+        <motion.div
+          initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+          data-lenis-prevent
+          className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl grid place-items-center p-4 md:p-8 overflow-hidden overscroll-contain"
+          onClick={() => setGalleryImages(null)}
+          onWheel={(e) => e.preventDefault()}
+          onTouchMove={(e) => e.preventDefault()}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            className="relative w-full max-w-6xl max-h-[calc(100vh-2rem)] rounded-2xl border border-white/10 bg-zinc-950 shadow-2xl p-4 pt-16 md:p-6 md:pt-16"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              className="absolute left-4 top-4 z-20 text-white font-mono text-xs border border-white/20 px-4 py-2 rounded-full uppercase hover:bg-white hover:text-black transition-colors"
+              onClick={() => setGalleryImages(null)}
+            >
+              Close
+            </button>
+
+            <button
+              aria-label="Previous image"
+              className="absolute left-4 top-1/2 z-20 -translate-y-1/2 text-white text-3xl md:text-4xl bg-black/50 border border-white/10 rounded-full w-12 h-12 flex items-center justify-center hover:bg-white hover:text-black transition-colors"
+              onClick={(e) => { e.stopPropagation(); setCurrentIndex((prev) => (prev > 0 ? prev - 1 : galleryImages.length - 1)); }}
+            >←</button>
+
+            <button
+              aria-label="Next image"
+              className="absolute right-4 top-1/2 z-20 -translate-y-1/2 text-white text-3xl md:text-4xl bg-black/50 border border-white/10 rounded-full w-12 h-12 flex items-center justify-center hover:bg-white hover:text-black transition-colors"
+              onClick={(e) => { e.stopPropagation(); setCurrentIndex((prev) => (prev < galleryImages.length - 1 ? prev + 1 : 0)); }}
+            >→</button>
+
+            <div className="relative flex flex-col items-center w-full">
+              <motion.div
+                key={currentIndex}
+                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
+                className="relative w-full h-[min(70vh,720px)] rounded-xl border border-white/10 overflow-hidden bg-black"
+              >
+                <Image
+                  src={galleryImages[currentIndex]}
+                  alt={`Gallery image ${currentIndex + 1}`}
+                  fill
+                  sizes="100vw"
+                  className="object-contain"
+                />
+              </motion.div>
+              <div className="mt-4 text-zinc-500 font-mono text-[10px] uppercase">{currentIndex + 1} / {galleryImages.length}</div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
-    <section 
-      id="work" 
-      ref={container} 
-      className="relative w-full mt-0 pt-0 pb-20 px-6 max-w-7xl mx-auto bg-black overflow-x-hidden will-change-transform"
-    >
+    <>
+      <section 
+        id="work" 
+        ref={container} 
+        className="relative z-10 w-full mt-0 pt-0 pb-20 px-6 max-w-7xl mx-auto bg-transparent overflow-x-hidden will-change-transform"
+      >
       <div className="mb-12">
         <h2 className="text-sm font-mono text-blue-500 mb-2 uppercase tracking-[0.3em]">
           Selected Production Work
@@ -65,13 +139,13 @@ export default function Projects() {
           className="bento-item md:col-span-3 bg-zinc-900 rounded-[2rem] p-10 border border-zinc-800 hover:border-blue-500/50 transition-all duration-700 group relative overflow-hidden flex flex-col justify-end"
         >
            <div className="absolute inset-0 z-0">
-              <img src="/images/pips-preview.png" alt="PIPS" className="w-full h-full object-cover opacity-15 group-hover:opacity-30 transition-all duration-700" />
+              <Image src="/images/pips-preview.png" alt="BulSU PIPS preview" fill sizes="100vw" className="object-cover opacity-15 group-hover:opacity-30 transition-all duration-700" />
               <div className="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-transparent" />
            </div>
            <div className="relative z-10">
              <span className="text-blue-400 font-mono text-[10px] uppercase tracking-widest">Institutional System</span>
              <h3 className="text-4xl md:text-6xl font-black text-white uppercase mt-2">BulSU PIPS</h3>
-             <p className="text-zinc-400 mt-4 max-w-lg text-sm">Centralized monitoring platform for Bulacan State University's infrastructure projects.</p>
+             <p className="text-zinc-400 mt-4 max-w-lg text-sm">Centralized monitoring platform for Bulacan State University&apos;s infrastructure projects.</p>
            </div>
            <span className="relative z-10 text-white font-mono text-[10px] mt-6 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0 uppercase">Launch App ↗</span>
         </a>
@@ -84,7 +158,7 @@ export default function Projects() {
           className="bento-item md:col-span-2 bg-zinc-900 rounded-[2rem] border border-zinc-800 hover:border-amber-600/50 transition-all duration-700 group relative overflow-hidden flex flex-col justify-end p-10"
         >
            <div className="absolute inset-0 z-0">
-              <img src="/images/southern-preview.png" alt="Southern" className="w-full h-full object-cover opacity-20 group-hover:opacity-40 transition-all" />
+              <Image src="/images/southern-preview.png" alt="Southern Craftsmanship preview" fill sizes="(max-width: 768px) 100vw, 66vw" className="object-cover opacity-20 group-hover:opacity-40 transition-all" />
               <div className="absolute inset-0 bg-gradient-to-br from-zinc-900/50 to-transparent" />
            </div>
            <div className="relative z-10">
@@ -98,7 +172,7 @@ export default function Projects() {
           className="bento-item md:col-span-1 bg-zinc-900 rounded-[2rem] border border-zinc-800 relative overflow-hidden group cursor-zoom-in flex flex-col justify-between p-8"
         >
            <div className="absolute inset-0 z-0 opacity-10 group-hover:opacity-30 transition-all">
-              <img src={apartmentProject.images[0]} className="w-full h-full object-cover" />
+              <Image src={apartmentProject.images[0]} alt="Luxe Management Suite preview" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
            </div>
            <div className="relative z-10">
              <span className="text-emerald-500 font-mono text-[10px] uppercase">SaaS Product</span>
@@ -112,7 +186,7 @@ export default function Projects() {
           className="bento-item md:col-span-2 bg-zinc-900 rounded-[2rem] border border-zinc-800 relative overflow-hidden group cursor-zoom-in flex flex-col justify-end p-10"
         >
           <div className="absolute inset-0 z-0">
-            <img src={petAdoption.images[0]} alt="Paws & Home" className="w-full h-full object-cover opacity-10 group-hover:opacity-30 transition-all duration-700" />
+            <Image src={petAdoption.images[0]} alt="Paws & Home preview" fill sizes="(max-width: 768px) 100vw, 66vw" className="object-cover opacity-10 group-hover:opacity-30 transition-all duration-700" />
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent" />
           </div>
           <div className="relative z-10">
@@ -132,7 +206,7 @@ export default function Projects() {
           className="bento-item md:col-span-1 bg-zinc-900 rounded-[2rem] border border-zinc-800 relative overflow-hidden group cursor-zoom-in flex flex-col justify-between p-8"
         >
            <div className="absolute inset-0 z-0 opacity-10 group-hover:opacity-30 transition-all">
-              <img src={maharlikaProject.images[0]} className="w-full h-full object-cover" />
+              <Image src={maharlikaProject.images[0]} alt="Maharlika E-Commerce preview" fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover" />
            </div>
            <div className="relative z-10">
              <span className="text-orange-500 font-mono text-[10px] uppercase">Marketplace</span>
@@ -213,36 +287,9 @@ export default function Projects() {
 </Link>
       </div>
 
-      {/* GALLERY MODAL */}
-      <AnimatePresence>
-        {galleryImages && (
-          <motion.div 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-xl flex items-center justify-center p-4"
-            onClick={() => setGalleryImages(null)}
-          >
-            <button className="absolute top-10 right-10 text-white font-mono text-xs border border-white/20 px-4 py-2 rounded-full z-10 uppercase">CLOSE</button>
-            <button 
-              className="absolute left-4 md:left-10 text-white text-4xl z-10"
-              onClick={(e) => { e.stopPropagation(); setCurrentIndex((prev) => (prev > 0 ? prev - 1 : galleryImages.length - 1)); }}
-            >←</button>
-            <div className="relative flex flex-col items-center">
-                <motion.img 
-                key={currentIndex}
-                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                src={galleryImages[currentIndex]} 
-                className="max-w-full max-h-[75vh] rounded-xl shadow-2xl border border-white/10 object-contain"
-                />
-                <div className="mt-4 text-zinc-500 font-mono text-[10px] uppercase">{currentIndex + 1} / {galleryImages.length}</div>
-            </div>
-            <button 
-              className="absolute right-4 md:right-10 text-white text-4xl z-10"
-              onClick={(e) => { e.stopPropagation(); setCurrentIndex((prev) => (prev < galleryImages.length - 1 ? prev + 1 : 0)); }}
-            >→</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
       <div className="h-20" />
-    </section>
+      </section>
+      {typeof document !== "undefined" ? createPortal(galleryModal, document.body) : null}
+    </>
   );
 }

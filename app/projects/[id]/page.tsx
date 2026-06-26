@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { useEffect } from "react";
 
 export default function ProjectPage() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const project = projects.find((p) => p.id === id);
 
   useEffect(() => {
@@ -60,7 +60,7 @@ export default function ProjectPage() {
                 </div>
                 
                 <div className="grid grid-cols-1 gap-10">
-                  {project.flow.map((item: any, index: number) => (
+                  {project.flow.map((item: { step: string; label: string; desc: string }, index: number) => (
                     <motion.div 
                       key={index}
                       initial={{ opacity: 0, x: -10 }}
